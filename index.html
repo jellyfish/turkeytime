@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TurkeyTime — Holiday Feast &amp; Dinner Timetable Planner</title>
+  <meta name="description" content="Plan your Thanksgiving or Christmas dinner backward from serving time — turkey thawing, brining, herb butter, ham glazing, make-ahead mashed potatoes, boxed stuffing, and sides." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="13" r="8"></circle>
+            <path d="M12 9v4l2.5 1.5"></path>
+            <path d="M9 2h6"></path>
+            <path d="M12 2v3"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">TurkeyTime</h1>
+          <p class="brand-sub">Thanksgiving &amp; Christmas Dinner Timetable Planner</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions no-print">
+        <div class="segmented" role="group" aria-label="Weight unit">
+          <button type="button" class="seg-btn" data-weight-unit="kg">kg</button>
+          <button type="button" class="seg-btn" data-weight-unit="lb">lb</button>
+        </div>
+        <div class="segmented" role="group" aria-label="Temperature unit">
+          <button type="button" class="seg-btn" data-temp-unit="F">°F</button>
+          <button type="button" class="seg-btn" data-temp-unit="C">°C</button>
+        </div>
+        <div class="topbar-desktop-actions">
+          <button type="button" class="btn btn-ghost" id="btnReset" title="Reset to default settings">
+            Reset
+          </button>
+          <button type="button" class="btn btn-ghost" id="btnShare" title="Copy shareable link to your plan">
+            Share Link
+          </button>
+          <button type="button" class="btn btn-ghost" id="btnExport" title="Copy Markdown checklist">
+            Copy Checklist
+          </button>
+          <button type="button" class="btn btn-primary" id="btnPrint">
+            Print Schedule
+          </button>
+        </div>
+        <details class="topbar-mobile-menu" id="mobileTopbarMenu">
+          <summary class="btn btn-ghost mobile-menu-trigger" aria-label="More actions" title="More actions">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="5" r="1.2"></circle>
+              <circle cx="12" cy="12" r="1.2"></circle>
+              <circle cx="12" cy="19" r="1.2"></circle>
+            </svg>
+          </summary>
+          <div class="mobile-menu-dropdown">
+            <button type="button" data-proxy-click="btnPrint">Print Schedule</button>
+            <button type="button" data-proxy-click="btnExport">Copy Checklist</button>
+            <button type="button" data-proxy-click="btnShare">Share Link</button>
+            <button type="button" class="menu-danger" data-proxy-click="btnReset">Reset Plan</button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell" id="workspace">
+    <div class="sidebar-backdrop no-print" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <!-- COLLAPSIBLE LEFT SIDEBAR DRAWER: PLANNER INPUTS -->
+    <aside class="config-panel sidebar-drawer no-print" id="configPanel" aria-label="Menu and cooking inputs">
+      <div class="drawer-header">
+        <div class="drawer-header-text">
+          <span class="drawer-eyebrow">Feast Setup</span>
+          <h2 class="drawer-title">Menu &amp; Inputs</h2>
+        </div>
+        <button type="button" class="drawer-close-btn" id="btnCloseSidebar" aria-expanded="true" aria-controls="configPanel" title="Collapse sidebar" aria-label="Collapse sidebar">
+          <svg class="drawer-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="11 17 6 12 11 7"></polyline>
+            <polyline points="18 17 13 12 18 7"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Minimal Icon Rail (visible when sidebar is collapsed) -->
+      <nav class="drawer-rail" aria-label="Quick menu sections">
+        <button type="button" class="rail-btn" id="railTurkey" data-rail-target="cardTurkey" title="The Turkey — click to expand">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15.4 15.63a7.875 6 135 1 1 6.23-6.23 4.5 3.43 135 0 0-6.23 6.23"></path>
+            <path d="m8.29 12.71-2.6 2.6a2.5 2.5 0 1 0-1.65 4.65A2.5 2.5 0 1 0 8.7 18.3l2.59-2.59"></path>
+          </svg>
+          <span class="rail-dot dot-turkey" id="railDotTurkey"></span>
+        </button>
+
+        <button type="button" class="rail-btn" id="railHam" data-rail-target="cardHam" title="The Ham — click to expand">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 11h16a1 1 0 0 1 1 1v2a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6v-2a1 1 0 0 1 1-1Z"></path>
+            <path d="M6 11V8a6 6 0 0 1 12 0v3"></path>
+            <path d="M10 4h4"></path>
+          </svg>
+          <span class="rail-dot dot-ham" id="railDotHam"></span>
+        </button>
+
+        <button type="button" class="rail-btn" id="railSides" data-rail-target="cardSides" title="Sides &amp; Make-Ahead Prep — click to expand">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20a8 8 0 0 0 8-8H4a8 8 0 0 0 8 8Z"></path>
+            <path d="M8 12c0-3 1.5-5 4-7 2.5 2 4 4 4 7"></path>
+            <path d="M12 12V5"></path>
+          </svg>
+          <span class="rail-badge" id="railSidesCount">7</span>
+        </button>
+
+        <div class="rail-divider" aria-hidden="true"></div>
+
+        <button type="button" class="rail-btn rail-btn-subtle" data-rail-target="addCustomDetails" title="Add a Custom Side Dish">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+      </nav>
+
+      <div class="drawer-scroll">
+        <!-- THE TURKEY -->
+      <section class="card config-card" id="cardTurkey">
+        <div class="card-head">
+          <div class="card-title-group">
+            <span class="course-dot dot-turkey"></span>
+            <h2>The Turkey</h2>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="turkeyEnabled" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="card-body" id="turkeyFields">
+          <div class="field">
+            <div class="field-header">
+              <label for="turkeyWeight">Turkey Size (<span data-unit-label="weight">kg</span>)</label>
+              <span class="weight-alt" id="turkeyWeightAlt"></span>
+            </div>
+            <div class="range-row">
+              <input type="range" id="turkeyWeightRange" min="3" max="12" step="0.25" />
+              <input type="number" id="turkeyWeight" class="num-input" min="2" max="14" step="0.1" />
+            </div>
+          </div>
+
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="turkeyState">Starting State</label>
+              <select id="turkeyState">
+                <option value="frozen">Frozen (Needs Fridge Thaw)</option>
+                <option value="fresh">Fresh / Already Thawed</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="turkeyBrine">Brining Method</label>
+              <select id="turkeyBrine">
+                <option value="wet">Wet Brine (Juicy Classic)</option>
+                <option value="dry">Dry Brine (Ultra-Crisp Skin)</option>
+                <option value="none">No Brine (Herb Butter Only)</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="check-row">
+            <input type="checkbox" id="turkeyHighHeat" />
+            <span><strong>Golden-Skin Blast</strong> — Start at <span data-temp="425">425°F</span> for 30 min, then roast at <span data-temp="325">325°F</span></span>
+          </label>
+
+          <div class="mini-summary" id="turkeySummary"></div>
+        </div>
+      </section>
+
+      <!-- THE HAM -->
+      <section class="card config-card" id="cardHam">
+        <div class="card-head">
+          <div class="card-title-group">
+            <span class="course-dot dot-ham"></span>
+            <h2>The Ham</h2>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="hamEnabled" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="card-body" id="hamFields">
+          <div class="field">
+            <div class="field-header">
+              <label for="hamWeight">Ham Size (<span data-unit-label="weight">kg</span>)</label>
+              <span class="weight-alt" id="hamWeightAlt"></span>
+            </div>
+            <div class="range-row">
+              <input type="range" id="hamWeightRange" min="1.5" max="8" step="0.25" />
+              <input type="number" id="hamWeight" class="num-input" min="1" max="10" step="0.1" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="hamMethod">Cooking Method</label>
+            <select id="hamMethod">
+              <option value="oven">Oven (Bake Covered &amp; Glaze)</option>
+              <option value="slowcooker">Slow Cooker (LOW — Frees Up Oven!)</option>
+            </select>
+          </div>
+
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="hamType">Ham Style</label>
+              <select id="hamType">
+                <option value="precooked">Pre-Cooked Bone-In / Spiral</option>
+                <option value="boneless">Pre-Cooked Boneless</option>
+                <option value="fresh">Uncooked Fresh Ham</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="hamGlaze">Butter Glaze</label>
+              <select id="hamGlaze">
+                <option value="maple-dijon">Maple Dijon Butter</option>
+                <option value="brown-sugar">Brown Sugar Pineapple</option>
+                <option value="honey-clove">Honey Clove Butter</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mini-summary" id="hamSummary"></div>
+        </div>
+      </section>
+
+      <!-- THE SIDES -->
+      <section class="card config-card" id="cardSides">
+        <div class="card-head">
+          <div class="card-title-group">
+            <span class="course-dot dot-sides"></span>
+            <h2>Sides &amp; Make-Ahead Prep</h2>
+          </div>
+          <span class="pill pill-sage">Smart Prep</span>
+        </div>
+
+        <div class="card-body sides-stack">
+          <!-- Boxed Stuffing -->
+          <div class="side-item" id="sideItemStuffing">
+            <div class="side-top">
+              <label class="side-toggle">
+                <input type="checkbox" id="sideStuffing" />
+                <span><strong>Boxed Stuffing</strong> <small>(upgraded w/ butter &amp; broth)</small></span>
+              </label>
+            </div>
+            <div class="side-sub" id="stuffingOptions">
+              <div class="side-sub-row">
+                <label class="compact-field">
+                  <span>Boxes</span>
+                  <input type="number" id="stuffingBoxes" min="1" max="10" step="1" class="num-input-sm" />
+                </label>
+                <label class="compact-field">
+                  <span>Finish</span>
+                  <select id="stuffingFinish">
+                    <option value="oven">Oven Crisp Top</option>
+                    <option value="stovetop">Stovetop Only</option>
+                  </select>
+                </label>
+              </div>
+              <div class="side-sub-checks">
+                <label class="mini-check">
+                  <input type="checkbox" id="stuffingAromatics" />
+                  <span>Sauté celery &amp; onion in butter</span>
+                </label>
+                <label class="mini-check">
+                  <input type="checkbox" id="stuffingMakeAhead" />
+                  <span>Dice veggies day before</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mashed Potatoes -->
+          <div class="side-item" id="sideItemPotatoes">
+            <div class="side-top">
+              <label class="side-toggle">
+                <input type="checkbox" id="sidePotatoes" />
+                <span><strong>Skin-On Garlic Mashed Potatoes</strong> <small>(butter &amp; cream)</small></span>
+              </label>
+            </div>
+            <div class="side-sub" id="potatoesOptions">
+              <div class="side-sub-row">
+                <label class="mini-check highlight-ahead">
+                  <input type="checkbox" id="potatoesMakeAhead" />
+                  <span>Make day before &amp; reheat</span>
+                </label>
+                <label class="compact-field" id="potatoesReheatWrap">
+                  <span>Reheat</span>
+                  <select id="potatoesReheat">
+                    <option value="oven">Oven (Covered)</option>
+                    <option value="slowcooker">Slow Cooker</option>
+                    <option value="stovetop">Stovetop</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Green Beans -->
+          <div class="side-item" id="sideItemGreenBeans">
+            <div class="side-top">
+              <label class="side-toggle">
+                <input type="checkbox" id="sideGreenBeans" />
+                <span><strong>Green Beans</strong></span>
+              </label>
+            </div>
+            <div class="side-sub" id="greenBeansOptions">
+              <div class="side-sub-row">
+                <label class="compact-field">
+                  <span>Style</span>
+                  <select id="greenBeansStyle">
+                    <option value="garlic-butter">Garlic Butter Skillet</option>
+                    <option value="almondine">Butter Almondine</option>
+                    <option value="casserole">Baked Casserole</option>
+                  </select>
+                </label>
+                <label class="mini-check highlight-ahead">
+                  <input type="checkbox" id="greenBeansMakeAhead" />
+                  <span>Blanch day before</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Brussels Sprouts -->
+          <div class="side-item" id="sideItemBrussels">
+            <div class="side-top">
+              <label class="side-toggle">
+                <input type="checkbox" id="sideBrussels" />
+                <span><strong>Brussels Sprouts</strong></span>
+              </label>
+            </div>
+            <div class="side-sub" id="brusselsOptions">
+              <div class="side-sub-row">
+                <label class="compact-field">
+                  <span>Style</span>
+                  <select id="brusselsStyle">
+                    <option value="roasted-butter">Roasted w/ Browned Butter</option>
+                    <option value="bacon-balsamic">Bacon &amp; Balsamic Butter</option>
+                  </select>
+                </label>
+                <label class="mini-check highlight-ahead">
+                  <input type="checkbox" id="brusselsMakeAhead" />
+                  <span>Trim &amp; halve day before</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Gravy -->
+          <div class="side-item" id="sideItemGravy">
+            <div class="side-top">
+              <label class="side-toggle">
+                <input type="checkbox" id="sideGravy" />
+                <span><strong>Turkey Pan Gravy</strong></span>
+              </label>
+              <label class="mini-check highlight-ahead" id="gravyAheadWrap">
+                <input type="checkbox" id="gravyMakeAhead" />
+                <span>Stock base day before</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Cranberry Sauce -->
+          <div class="side-item" id="sideItemCranberry">
+            <div class="side-top">
+              <label class="side-toggle">
+                <input type="checkbox" id="sideCranberry" />
+                <span><strong>Cranberry Sauce</strong></span>
+              </label>
+              <label class="mini-check highlight-ahead" id="cranberryAheadWrap">
+                <input type="checkbox" id="cranberryMakeAhead" />
+                <span>Cook 2 days ahead</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Dinner Rolls -->
+          <div class="side-item">
+            <div class="side-top">
+              <label class="side-toggle">
+                <input type="checkbox" id="sideRolls" />
+                <span><strong>Warm Dinner Rolls</strong> <small>(brushed w/ butter)</small></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Custom Sides List -->
+          <div id="customSidesList" class="custom-sides-list"></div>
+
+          <!-- Add Custom Side Form -->
+          <details class="add-custom-details" id="addCustomDetails">
+            <summary>+ Add a Custom Side Dish</summary>
+            <form id="customSideForm" class="custom-form">
+              <div class="field">
+                <label for="customName">Dish Name</label>
+                <input type="text" id="customName" placeholder="e.g., Sweet Potato Casserole or Mac &amp; Cheese" required />
+              </div>
+              <div class="field-grid-3">
+                <label class="field">
+                  <span>Prep (min)</span>
+                  <input type="number" id="customPrep" value="20" min="5" max="120" />
+                </label>
+                <label class="field">
+                  <span>Cook (min)</span>
+                  <input type="number" id="customCook" value="30" min="0" max="180" />
+                </label>
+                <label class="field">
+                  <span>Method</span>
+                  <select id="customMethod">
+                    <option value="oven">Oven</option>
+                    <option value="stovetop">Stovetop</option>
+                    <option value="nocook">No Cook</option>
+                  </select>
+                </label>
+              </div>
+              <div class="field-grid-2">
+                <label class="mini-check">
+                  <input type="checkbox" id="customMakeAhead" checked />
+                  <span>Prep day before</span>
+                </label>
+                <button type="submit" class="btn btn-secondary btn-sm">Add to Schedule</button>
+              </div>
+            </form>
+          </details>
+        </div>
+      </section>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT PANE -->
+    <div class="app-main">
+      <!-- Hero Serving Time Strip -->
+      <section class="serve-banner">
+        <div class="serve-banner-inner">
+          <div class="serve-main">
+            <label class="serve-label" for="dinnerDateTime">When is dinner served?</label>
+            <div class="serve-controls">
+              <input type="datetime-local" id="dinnerDateTime" class="serve-datetime-input" />
+              <div class="serve-meta-inputs">
+                <label class="inline-field">
+                  <span>Guests</span>
+                  <input type="number" id="guests" min="2" max="40" step="1" />
+                </label>
+                <label class="inline-field">
+                  <span>Ovens</span>
+                  <select id="ovens">
+                    <option value="1">1 Oven</option>
+                    <option value="2">2 Ovens</option>
+                  </select>
+                </label>
+                <label class="inline-field">
+                  <span>Butter Philosophy</span>
+                  <select id="butterLevel">
+                    <option value="classic">Classic</option>
+                    <option value="generous">Generous (Recommended)</option>
+                    <option value="decadent">Chef Decadent</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Print-Only Header Summary -->
+      <div class="print-header print-only" id="printHeader"></div>
+
+      <main class="schedule-workspace">
+        <!-- SCHEDULE DASHBOARD -->
+        <section class="schedule-panel" aria-label="Generated dinner schedule">
+      <!-- KPI Summary Cards -->
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <!-- View Tabs & Filters -->
+      <div class="schedule-toolbar no-print" id="scheduleToolbar">
+        <div class="tabs" id="scheduleTabs" role="tablist">
+          <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="timetable" title="Master Timetable" aria-label="Master Timetable">
+            <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 2v4"></path>
+              <path d="M16 2v4"></path>
+              <rect width="18" height="18" x="3" y="4" rx="2"></rect>
+              <path d="M3 10h18"></path>
+              <path d="m9 16 2 2 4-4"></path>
+            </svg>
+            <span class="tab-label">Master Timetable</span>
+          </button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-tab="visual" title="Feast Day Visual Map" aria-label="Feast Day Visual Map">
+            <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 3v18h18"></path>
+              <path d="M7 8h8"></path>
+              <path d="M10 13h9"></path>
+              <path d="M8 18h6"></path>
+            </svg>
+            <span class="tab-label">Feast Day Visual Map</span>
+          </button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-tab="prep" title="Recipes, Butter &amp; Prep" aria-label="Recipes, Butter &amp; Prep">
+            <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </svg>
+            <span class="tab-label">Recipes, Butter &amp; Prep</span>
+          </button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-tab="shopping" title="Shopping List" aria-label="Shopping List">
+            <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="8" cy="21" r="1"></circle>
+              <circle cx="19" cy="21" r="1"></circle>
+              <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>
+            </svg>
+            <span class="tab-label">Shopping List</span>
+          </button>
+        </div>
+
+        <div class="progress-wrap" id="progressWrap" title="Checked-off tasks">
+          <span class="progress-label" id="progressLabel">0 / 0 done</span>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <button type="button" class="link-btn" id="btnClearChecks" hidden>Clear</button>
+        </div>
+      </div>
+
+      <!-- TAB 1: MASTER TIMETABLE -->
+      <div class="tab-pane active" id="tabTimetable">
+        <div class="filter-bar no-print" id="filterBar">
+          <button type="button" class="filter-chip active" data-filter="all">All Steps</button>
+          <button type="button" class="filter-chip" data-filter="make-ahead">Make-Ahead Only</button>
+          <button type="button" class="filter-chip" data-filter="feast-day">Feast Day Only</button>
+          <button type="button" class="filter-chip" data-filter="turkey">Turkey</button>
+          <button type="button" class="filter-chip" data-filter="ham">Ham</button>
+          <button type="button" class="filter-chip" data-filter="sides">Sides &amp; Gravy</button>
+          <label class="mini-check hide-done-toggle">
+            <input type="checkbox" id="hideCompleted" />
+            <span>Hide completed</span>
+          </label>
+        </div>
+
+        <div id="timetableContainer" class="timetable-container"></div>
+      </div>
+
+      <!-- TAB 2: FEAST DAY VISUAL TIMELINE (GANTT) -->
+      <div class="tab-pane" id="tabVisual">
+        <div class="card visual-card">
+          <div class="visual-head">
+            <div>
+              <h2>Feast Day Kitchen Flow</h2>
+              <p class="muted" id="visualSubtitle">Every oven rack, burner, prep window, and rest slot leading up to dinner.</p>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><i class="swatch dot-turkey"></i>Turkey</span>
+              <span class="legend-item"><i class="swatch dot-ham"></i>Ham</span>
+              <span class="legend-item"><i class="swatch dot-potatoes"></i>Potatoes</span>
+              <span class="legend-item"><i class="swatch dot-stuffing"></i>Stuffing</span>
+              <span class="legend-item"><i class="swatch dot-veg"></i>Greens</span>
+              <span class="legend-item"><i class="swatch dot-gravy"></i>Gravy</span>
+            </div>
+          </div>
+          <div class="gantt-readout no-print" id="ganttReadout" aria-live="polite">
+            <span class="gantt-readout-hint">Hover across the timeline to inspect exact times and overlapping tasks.</span>
+          </div>
+          <div id="ganttContainer" class="gantt-container"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: RECIPES, BUTTER & PREP -->
+      <div class="tab-pane" id="tabPrep">
+        <div id="prepSheetContainer" class="prep-grid"></div>
+      </div>
+
+      <!-- TAB 4: CUMULATIVE SHOPPING LIST -->
+      <div class="tab-pane" id="tabShopping">
+        <div class="shop-toolbar no-print">
+          <div class="shop-toolbar-left">
+            <span class="shop-count" id="shopProgressLabel">0 / 0 checked off</span>
+            <label class="mini-check">
+              <input type="checkbox" id="hideShopChecked" />
+              <span>Hide checked items</span>
+            </label>
+            <button type="button" class="link-btn" id="btnClearShopChecks" hidden>Clear checks</button>
+          </div>
+          <div class="shop-toolbar-right">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnCopyShopping">
+              Copy Shopping List
+            </button>
+          </div>
+        </div>
+        <div id="shoppingContainer" class="shop-grid"></div>
+      </div>
+        </section>
+      </main>
+
+      <footer class="footer no-print">
+        <p>TurkeyTime calculates all thawing, brining, roasting, and make-ahead prep relative to your serving time. Always verify meat doneness with an instant-read thermometer (Turkey breast 165°F / 74°C, thigh 175°F / 80°C; pre-cooked ham 140°F / 60°C).</p>
+      </footer>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
