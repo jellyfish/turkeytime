@@ -10,7 +10,7 @@ import {
   formatClockTime,
   formatDayHeading,
   addMinutes,
-} from './culinary.js';
+} from './culinary.js?v=2';
 
 const STORAGE_KEY = 'turkeytime_config_v1';
 const CHECKS_KEY = 'turkeytime_checks_v1';
@@ -1697,20 +1697,27 @@ function bindEvents() {
     inputEl.addEventListener('change', finalize);
     inputEl.addEventListener('blur', finalize);
 
+    const stepBy = (delta) => {
+      const bounds = typeof min === 'function' ? { lo: min(), hi: max() } : { lo: min, hi: max };
+      const current = Number(getVal());
+      const base = Number.isFinite(current) ? current : bounds.lo;
+      const next = Math.max(bounds.lo, Math.min(bounds.hi, base + delta));
+      onSet(next);
+      inputEl.value = String(next);
+    };
+
     if (decBtn) {
-      decBtn.addEventListener('click', () => {
-        const bounds = typeof min === 'function' ? { lo: min(), hi: max() } : { lo: min, hi: max };
-        const next = Math.max(bounds.lo, Math.min(bounds.hi, getVal() - step));
-        onSet(next);
-        inputEl.value = next;
+      decBtn.addEventListener('mousedown', (e) => e.preventDefault());
+      decBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        stepBy(-step);
       });
     }
     if (incBtn) {
-      incBtn.addEventListener('click', () => {
-        const bounds = typeof min === 'function' ? { lo: min(), hi: max() } : { lo: min, hi: max };
-        const next = Math.max(bounds.lo, Math.min(bounds.hi, getVal() + step));
-        onSet(next);
-        inputEl.value = next;
+      incBtn.addEventListener('mousedown', (e) => e.preventDefault());
+      incBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        stepBy(step);
       });
     }
   }
@@ -1829,7 +1836,9 @@ function bindEvents() {
 
   // Custom side prep/cook +/- steppers
   $$('[data-step-target]').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('mousedown', (e) => e.preventDefault());
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
       const target = document.getElementById(btn.dataset.stepTarget);
       if (!target) return;
       const min = Number(target.min) || 0;
