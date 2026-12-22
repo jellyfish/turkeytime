@@ -249,9 +249,17 @@ function showToast(msg) {
 // ============================================================================
 // SYNC FORM INPUTS FROM CONFIG
 // ============================================================================
+function setInputIfNotFocused(el, value) {
+  if (el && document.activeElement !== el) {
+    el.value = value;
+  }
+}
+
 function syncInputsFromConfig() {
-  $('#dinnerDateTime').value = config.dinnerDateTime;
-  $('#guests').value = config.guests;
+  setInputIfNotFocused($('#dinnerDateTime'), config.dinnerDateTime);
+  setInputIfNotFocused($('#guests'), config.guests);
+  $('#guestsDec').disabled = config.guests <= 2;
+  $('#guestsInc').disabled = config.guests >= 40;
   $('#ovens').value = String(config.ovens);
   $('#butterLevel').value = config.butterLevel;
 
@@ -295,7 +303,7 @@ function syncInputsFromConfig() {
     tInput.step = '0.1';
   }
   tRange.value = tDisplay;
-  tInput.value = tDisplay;
+  setInputIfNotFocused(tInput, tDisplay);
   $('#turkeyWeightAlt').textContent =
     config.weightUnit === 'kg'
       ? `≈ ${kgToLb(config.turkey.weightKg).toFixed(1)} lb`
@@ -329,7 +337,7 @@ function syncInputsFromConfig() {
     hInput.step = '0.1';
   }
   hRange.value = hDisplay;
-  hInput.value = hDisplay;
+  setInputIfNotFocused(hInput, hDisplay);
   $('#hamWeightAlt').textContent =
     config.weightUnit === 'kg'
       ? `≈ ${kgToLb(config.ham.weightKg).toFixed(1)} lb`
@@ -342,7 +350,9 @@ function syncInputsFromConfig() {
   const s = config.sides;
   $('#sideStuffing').checked = s.stuffing.enabled;
   $('#sideItemStuffing').classList.toggle('side-off', !s.stuffing.enabled);
-  $('#stuffingBoxes').value = s.stuffing.boxes;
+  setInputIfNotFocused($('#stuffingBoxes'), s.stuffing.boxes);
+  $('#stuffingBoxesDec').disabled = s.stuffing.boxes <= 1;
+  $('#stuffingBoxesInc').disabled = s.stuffing.boxes >= 10;
   $('#stuffingFinish').value = s.stuffing.finish;
   $('#stuffingAromatics').checked = s.stuffing.aromaticsUpgrade;
   $('#stuffingMakeAhead').checked = s.stuffing.makeAhead;
@@ -1654,13 +1664,70 @@ function bindEvents() {
     }
   });
 
+  // Helper for numeric inputs that NEVER fight cursor/backspace while typing,
+  // updating live when valid & in-range and clamping cleanly on blur/change.
+  function bindNumberControl({ inputEl, min, max, step = 1, decBtn, incBtn, getVal, onSet, isFloat = false }) {
+    const parse = (raw) => {
+      const s = String(raw).trim();
+      if (s === '') return null;
+      const n = Number(s);
+      return Number.isFinite(n) ? n : null;
+    };
+
+    inputEl.addEventListener('input', () => {
+      const n = parse(inputEl.value);
+      if (n === null) return; // Allow clearing the field completely without snapping back
+      const bounds = typeof min === 'function' ? { lo: min(), hi: max() } : { lo: min, hi: max };
+      if (n >= bounds.lo && n <= bounds.hi) {
+        onSet(isFloat ? n : Math.round(n));
+      }
+    });
+
+    const finalize = () => {
+      const bounds = typeof min === 'function' ? { lo: min(), hi: max() } : { lo: min, hi: max };
+      const n = parse(inputEl.value);
+      const committed =
+        n === null
+          ? getVal()
+          : Math.max(bounds.lo, Math.min(bounds.hi, isFloat ? n : Math.round(n)));
+      onSet(committed);
+      inputEl.value = committed;
+    };
+
+    inputEl.addEventListener('change', finalize);
+    inputEl.addEventListener('blur', finalize);
+
+    if (decBtn) {
+      decBtn.addEventListener('click', () => {
+        const bounds = typeof min === 'function' ? { lo: min(), hi: max() } : { lo: min, hi: max };
+        const next = Math.max(bounds.lo, Math.min(bounds.hi, getVal() - step));
+        onSet(next);
+        inputEl.value = next;
+      });
+    }
+    if (incBtn) {
+      incBtn.addEventListener('click', () => {
+        const bounds = typeof min === 'function' ? { lo: min(), hi: max() } : { lo: min, hi: max };
+        const next = Math.max(bounds.lo, Math.min(bounds.hi, getVal() + step));
+        onSet(next);
+        inputEl.value = next;
+      });
+    }
+  }
+
   // Dinner time & top meta
   $('#dinnerDateTime').addEventListener('change', (e) => {
     if (e.target.value) updateConfig((c) => (c.dinnerDateTime = e.target.value));
   });
-  $('#guests').addEventListener('input', (e) => {
-    const v = Math.max(2, Math.min(40, Number(e.target.value) || 10));
-    updateConfig((c) => (c.guests = v));
+  bindNumberControl({
+    inputEl: $('#guests'),
+    min: 2,
+    max: 40,
+    step: 1,
+    decBtn: $('#guestsDec'),
+    incBtn: $('#guestsInc'),
+    getVal: () => config.guests,
+    onSet: (v) => updateConfig((c) => (c.guests = v)),
   });
   $('#ovens').addEventListener('change', (e) => {
     updateConfig((c) => (c.ovens = Number(e.target.value)));
@@ -1692,7 +1759,17 @@ function bindEvents() {
     updateConfig((c) => (c.turkey.weightKg = Math.max(2, Math.min(14, Number(kg.toFixed(2))))));
   };
   $('#turkeyWeightRange').addEventListener('input', (e) => handleTurkeyWeight(e.target.value));
-  $('#turkeyWeight').addEventListener('change', (e) => handleTurkeyWeight(e.target.value));
+  bindNumberControl({
+    inputEl: $('#turkeyWeight'),
+    min: () => (config.weightUnit === 'lb' ? 4 : 2),
+    max: () => (config.weightUnit === 'lb' ? 30 : 14),
+    isFloat: true,
+    getVal: () =>
+      config.weightUnit === 'lb'
+        ? Number(kgToLb(config.turkey.weightKg).toFixed(1))
+        : Number(Number(config.turkey.weightKg).toFixed(2)),
+    onSet: (val) => handleTurkeyWeight(val),
+  });
   $('#turkeyState').addEventListener('change', (e) => {
     updateConfig((c) => (c.turkey.frozen = e.target.value === 'frozen'));
   });
@@ -1714,7 +1791,17 @@ function bindEvents() {
     updateConfig((c) => (c.ham.weightKg = Math.max(1, Math.min(10, Number(kg.toFixed(2))))));
   };
   $('#hamWeightRange').addEventListener('input', (e) => handleHamWeight(e.target.value));
-  $('#hamWeight').addEventListener('change', (e) => handleHamWeight(e.target.value));
+  bindNumberControl({
+    inputEl: $('#hamWeight'),
+    min: () => (config.weightUnit === 'lb' ? 2 : 1),
+    max: () => (config.weightUnit === 'lb' ? 22 : 10),
+    isFloat: true,
+    getVal: () =>
+      config.weightUnit === 'lb'
+        ? Number(kgToLb(config.ham.weightKg).toFixed(1))
+        : Number(Number(config.ham.weightKg).toFixed(2)),
+    onSet: (val) => handleHamWeight(val),
+  });
   $('#hamType').addEventListener('change', (e) => {
     updateConfig((c) => (c.ham.type = e.target.value));
   });
@@ -1729,8 +1816,29 @@ function bindEvents() {
   $('#sideStuffing').addEventListener('change', (e) => {
     updateConfig((c) => (c.sides.stuffing.enabled = e.target.checked));
   });
-  $('#stuffingBoxes').addEventListener('input', (e) => {
-    updateConfig((c) => (c.sides.stuffing.boxes = Math.max(1, Math.min(10, Number(e.target.value) || 1))));
+  bindNumberControl({
+    inputEl: $('#stuffingBoxes'),
+    min: 1,
+    max: 10,
+    step: 1,
+    decBtn: $('#stuffingBoxesDec'),
+    incBtn: $('#stuffingBoxesInc'),
+    getVal: () => config.sides.stuffing.boxes,
+    onSet: (v) => updateConfig((c) => (c.sides.stuffing.boxes = v)),
+  });
+
+  // Custom side prep/cook +/- steppers
+  $$('[data-step-target]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.dataset.stepTarget);
+      if (!target) return;
+      const min = Number(target.min) || 0;
+      const max = Number(target.max) || 999;
+      const delta = Number(btn.dataset.stepDelta) || 5;
+      const cur = Number(target.value);
+      const base = Number.isFinite(cur) ? cur : min;
+      target.value = String(Math.max(min, Math.min(max, base + delta)));
+    });
   });
   $('#stuffingFinish').addEventListener('change', (e) => {
     updateConfig((c) => (c.sides.stuffing.finish = e.target.value));

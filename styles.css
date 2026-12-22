@@ -355,10 +355,104 @@ button, input, select {
   font-size: 0.84rem;
 }
 
-.inline-field span {
+.inline-field span,
+.inline-field label {
   color: var(--ink-muted);
   font-weight: 600;
   font-size: 0.78rem;
+}
+
+.inline-field-stepper {
+  padding-top: 0.22rem;
+  padding-bottom: 0.22rem;
+  padding-right: 0.3rem;
+}
+
+/* Tactile +/- Number Stepper */
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.stepper-full {
+  width: 100%;
+}
+
+.stepper-btn {
+  border: none;
+  background: var(--bg-subtle);
+  color: var(--ink);
+  width: 30px;
+  height: 30px;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.12s ease, color 0.12s ease;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.stepper-sm .stepper-btn {
+  width: 26px;
+  height: 26px;
+  font-size: 0.92rem;
+}
+
+.stepper-btn:hover:not(:disabled) {
+  background: var(--cranberry-soft);
+  color: var(--cranberry);
+}
+
+.stepper-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.stepper-input {
+  width: 38px !important;
+  height: 30px;
+  border: none !important;
+  border-left: 1px solid var(--border) !important;
+  border-right: 1px solid var(--border) !important;
+  border-radius: 0 !important;
+  padding: 0 0.2rem !important;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.86rem;
+  background: var(--surface);
+  -moz-appearance: textfield;
+}
+
+.stepper-sm .stepper-input {
+  width: 34px !important;
+  height: 26px;
+  font-size: 0.82rem;
+}
+
+.stepper-full .stepper-input {
+  flex: 1;
+  width: 100% !important;
+  min-width: 32px;
+}
+
+.stepper-input:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 2px rgba(155, 44, 36, 0.22);
+}
+
+.stepper-input::-webkit-outer-spin-button,
+.stepper-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 .inline-field input,

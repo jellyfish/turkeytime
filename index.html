@@ -148,7 +148,7 @@
             </div>
             <div class="range-row">
               <input type="range" id="turkeyWeightRange" min="3" max="12" step="0.25" />
-              <input type="number" id="turkeyWeight" class="num-input" min="2" max="14" step="0.1" />
+              <input type="number" id="turkeyWeight" class="num-input" inputmode="decimal" min="2" max="14" step="0.1" />
             </div>
           </div>
 
@@ -201,7 +201,7 @@
             </div>
             <div class="range-row">
               <input type="range" id="hamWeightRange" min="1.5" max="8" step="0.25" />
-              <input type="number" id="hamWeight" class="num-input" min="1" max="10" step="0.1" />
+              <input type="number" id="hamWeight" class="num-input" inputmode="decimal" min="1" max="10" step="0.1" />
             </div>
           </div>
 
@@ -257,10 +257,14 @@
             </div>
             <div class="side-sub" id="stuffingOptions">
               <div class="side-sub-row">
-                <label class="compact-field">
-                  <span>Boxes</span>
-                  <input type="number" id="stuffingBoxes" min="1" max="10" step="1" class="num-input-sm" />
-                </label>
+                <div class="compact-field">
+                  <label for="stuffingBoxes">Boxes</label>
+                  <div class="stepper stepper-sm">
+                    <button type="button" class="stepper-btn" id="stuffingBoxesDec" aria-label="Decrease stuffing boxes">−</button>
+                    <input type="number" id="stuffingBoxes" inputmode="numeric" min="1" max="10" step="1" class="stepper-input" />
+                    <button type="button" class="stepper-btn" id="stuffingBoxesInc" aria-label="Increase stuffing boxes">+</button>
+                  </div>
+                </div>
                 <label class="compact-field">
                   <span>Finish</span>
                   <select id="stuffingFinish">
@@ -409,22 +413,30 @@
                 <input type="text" id="customName" placeholder="e.g., Sweet Potato Casserole or Mac &amp; Cheese" required />
               </div>
               <div class="field-grid-3">
-                <label class="field">
-                  <span>Prep (min)</span>
-                  <input type="number" id="customPrep" value="20" min="5" max="120" />
-                </label>
-                <label class="field">
-                  <span>Cook (min)</span>
-                  <input type="number" id="customCook" value="30" min="0" max="180" />
-                </label>
-                <label class="field">
-                  <span>Method</span>
+                <div class="field">
+                  <label for="customPrep">Prep (min)</label>
+                  <div class="stepper stepper-sm stepper-full">
+                    <button type="button" class="stepper-btn" data-step-target="customPrep" data-step-delta="-5" aria-label="Decrease prep time">−</button>
+                    <input type="number" id="customPrep" inputmode="numeric" value="20" min="5" max="120" step="5" class="stepper-input" />
+                    <button type="button" class="stepper-btn" data-step-target="customPrep" data-step-delta="5" aria-label="Increase prep time">+</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="customCook">Cook (min)</label>
+                  <div class="stepper stepper-sm stepper-full">
+                    <button type="button" class="stepper-btn" data-step-target="customCook" data-step-delta="-5" aria-label="Decrease cook time">−</button>
+                    <input type="number" id="customCook" inputmode="numeric" value="30" min="0" max="180" step="5" class="stepper-input" />
+                    <button type="button" class="stepper-btn" data-step-target="customCook" data-step-delta="5" aria-label="Increase cook time">+</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="customMethod">Method</label>
                   <select id="customMethod">
                     <option value="oven">Oven</option>
                     <option value="stovetop">Stovetop</option>
                     <option value="nocook">No Cook</option>
                   </select>
-                </label>
+                </div>
               </div>
               <div class="field-grid-2">
                 <label class="mini-check">
@@ -450,10 +462,14 @@
             <div class="serve-controls">
               <input type="datetime-local" id="dinnerDateTime" class="serve-datetime-input" />
               <div class="serve-meta-inputs">
-                <label class="inline-field">
-                  <span>Guests</span>
-                  <input type="number" id="guests" min="2" max="40" step="1" />
-                </label>
+                <div class="inline-field inline-field-stepper">
+                  <label for="guests">Guests</label>
+                  <div class="stepper">
+                    <button type="button" class="stepper-btn" id="guestsDec" aria-label="Decrease guests">−</button>
+                    <input type="number" id="guests" inputmode="numeric" min="2" max="40" step="1" class="stepper-input" />
+                    <button type="button" class="stepper-btn" id="guestsInc" aria-label="Increase guests">+</button>
+                  </div>
+                </div>
                 <label class="inline-field">
                   <span>Ovens</span>
                   <select id="ovens">
