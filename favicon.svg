@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Rounded cranberry badge -->
+  <rect width="64" height="64" rx="16" fill="#9b2c24" />
+
+  <!-- Platter -->
+  <ellipse cx="32" cy="49" rx="22.5" ry="5.5" fill="#faf6f0" />
+  <ellipse cx="32" cy="48" rx="18" ry="3.2" fill="#e5dacb" />
+
+  <!-- Herb sprigs & cranberries -->
+  <path d="M11 45 C13 42.5, 18 43.2, 20 46.2 C17 48, 12.5 47.5, 11 45 Z" fill="#588a5f" />
+  <path d="M53 45 C51 42.5, 46 43.2, 44 46.2 C47 48, 51.5 47.5, 53 45 Z" fill="#588a5f" />
+  <circle cx="20.5" cy="47.2" r="2.2" fill="#d63b2f" />
+  <circle cx="43.5" cy="47.2" r="2.2" fill="#d63b2f" />
+
+  <!-- Drumstick bone sticking out upper-right -->
+  <path d="M43 26.5 L51.5 21.5 L54 25.5 L45.5 30.5 Z" fill="#faf6f0" />
+  <circle cx="52.5" cy="21" r="3.1" fill="#faf6f0" />
+  <circle cx="54.8" cy="24.5" r="3.1" fill="#faf6f0" />
+
+  <!-- Main roasted turkey body -->
+  <path d="M13 38 C12 24, 24 18, 37 21 C47 23, 51 31, 49 40 C47 45, 38 46.5, 29 46.5 C19 46.5, 13.5 43.5, 13 38 Z" fill="#dc862e" stroke="#6e310d" stroke-width="1.5" />
+
+  <!-- Deeper golden-brown roasted underside -->
+  <path d="M14.5 39.5 C17 44, 24 45.2, 32 45 C40 44.8, 46 43, 48 39 C45 41.5, 37 42.5, 28 42.2 C21 42, 16.5 41, 14.5 39.5 Z" fill="#ad5817" />
+
+  <!-- Butter-basted golden highlight -->
+  <path d="M20 27.5 C24 23.2, 33 22.8, 38 25.5 C34.5 26.8, 25 27.2, 20 27.5 Z" fill="#fbd58e" />
+
+  <!-- Drumstick meat tucked along side -->
+  <path d="M31 37 C32 30, 41 26, 47 29.5 C51 32, 49.5 39, 44 41.5 C38 44, 30.5 42.5, 31 37 Z" fill="#c46c20" stroke="#6e310d" stroke-width="1.4" />
+  <path d="M36 33.2 C38.5 30.5, 43.5 30.2, 46 32.5 C43.5 33.2, 38.5 33.5, 36 33.2 Z" fill="#f5be6b" />
+
+  <!-- Warm steam wisps -->
+  <path d="M23.5 16 C21.5 13.5, 25.5 11.5, 23.5 8.5" fill="none" stroke="#fdf5e4" stroke-width="2.2" stroke-linecap="round" />
+  <path d="M31.5 14.5 C29.5 12, 33.5 10, 31.5 7" fill="none" stroke="#fdf5e4" stroke-width="2.2" stroke-linecap="round" />
+</svg>
