@@ -1171,13 +1171,11 @@ input[type="range"] {
 /* ---------- TABS & TOOLBAR ---------- */
 .schedule-toolbar {
   position: sticky;
-  top: var(--topbar-h);
+  top: calc(var(--topbar-h) - 1px);
   z-index: 20;
-  background: rgba(250, 246, 240, 0.96);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: var(--bg);
   margin: -0.25rem -0.5rem 0;
-  padding: 0.55rem 0.5rem;
+  padding: calc(0.55rem + 1px) 0.5rem 0.55rem;
   display: flex;
   align-items: center;
   justify-content: space-between;

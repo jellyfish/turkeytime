@@ -10,7 +10,7 @@ import {
   formatClockTime,
   formatDayHeading,
   addMinutes,
-} from './culinary.js?v=2';
+} from './culinary.js?v=3';
 
 const STORAGE_KEY = 'turkeytime_config_v1';
 const CHECKS_KEY = 'turkeytime_checks_v1';
@@ -140,7 +140,8 @@ function saveSidebarCollapsed() {
 function syncTopbarHeight() {
   const topbar = $('.topbar');
   if (!topbar) return;
-  const h = Math.ceil(topbar.getBoundingClientRect().height);
+  // Floor (never ceil) so sticky elements below tuck cleanly under the topbar with zero 1px Retina gap
+  const h = Math.floor(topbar.getBoundingClientRect().height);
   if (h > 0) {
     document.documentElement.style.setProperty('--topbar-h', `${h}px`);
   }
