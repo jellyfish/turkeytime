@@ -2560,3 +2560,193 @@ export function formatDayHeading(date, dayDiff) {
     badge,
   };
 }
+
+// ============================================================================
+// CALENDAR EXPORT (iCalendar RFC 5545 .ics + Google Calendar Links)
+// ============================================================================
+
+export function formatIcsDateUTC(date) {
+  const y = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(date.getUTCDate()).padStart(2, '0');
+  const hh = String(date.getUTCHours()).padStart(2, '0');
+  const mm = String(date.getUTCMinutes()).padStart(2, '0');
+  const ss = String(date.getUTCSeconds()).padStart(2, '0');
+  return `${y}${m}${d}T${hh}${mm}${ss}Z`;
+}
+
+function escapeIcsText(str) {
+  return String(str ?? '')
+    .replace(/\\/g, '\\\\')
+    .replace(/\r\n|\r|\n/g, '\\n')
+    .replace(/;/g, '\\;')
+    .replace(/,/g, '\\,');
+}
+
+function foldIcsLine(line) {
+  // RFC 5545: lines should not exceed 75 octets; fold with CRLF + single space
+  const encoder = typeof TextEncoder !== 'undefined' ? new TextEncoder() : null;
+  const maxBytes = 75;
+  if (!encoder) {
+    if (line.length <= maxBytes) return line;
+    const chunks = [];
+    for (let i = 0; i < line.length; i += maxBytes - 1) {
+      chunks.push((i === 0 ? '' : ' ') + line.slice(i, i + (i === 0 ? maxBytes : maxBytes - 1)));
+    }
+    return chunks.join('\r\n');
+  }
+
+  const out = [];
+  let current = '';
+  let currentBytes = 0;
+  let limit = maxBytes;
+
+  for (const ch of line) {
+    const chBytes = encoder.encode(ch).length;
+    if (currentBytes + chBytes > limit) {
+      out.push(current);
+      current = ' ' + ch;
+      currentBytes = 1 + chBytes;
+      limit = maxBytes;
+    } else {
+      current += ch;
+      currentBytes += chBytes;
+    }
+  }
+  if (current) out.push(current);
+  return out.join('\r\n');
+}
+
+export function buildTaskEventDescription(task, { includeRecipes = true } = {}) {
+  const lines = [];
+  if (task.startOffsetMin === 0) {
+    lines.push('Target: Dinner Time!');
+  } else {
+    lines.push(`Relative to dinner: ${formatRelativeOffset(task.startOffsetMin)}`);
+  }
+
+  if (includeRecipes) {
+    if (task.ingredients && task.ingredients.length > 0) {
+      lines.push('');
+      lines.push('INGREDIENTS:');
+      for (const ing of task.ingredients) {
+        lines.push(`• ${ing}`);
+      }
+    }
+    if (task.steps && task.steps.length > 0) {
+      lines.push('');
+      lines.push('STEPS:');
+      task.steps.forEach((step, idx) => {
+        lines.push(`${idx + 1}. ${step}`);
+      });
+    } else if (task.details) {
+      lines.push('');
+      lines.push(task.details);
+    }
+  } else if (task.steps && task.steps.length > 0) {
+    lines.push('');
+    lines.push(task.steps[0]);
+  } else if (task.details) {
+    lines.push('');
+    lines.push(task.details);
+  }
+
+  if (task.tip) {
+    lines.push('');
+    lines.push(`Chef tip: ${task.tip}`);
+  }
+
+  return lines.join('\n');
+}
+
+function getEventEndTime(task) {
+  // Ensure every calendar event has a visible block (>= 15 min) and cap multi-hour passive fridge blocks cleanly
+  if (task.id === 'turkey-wet-brine') {
+    // Submerging the bird is a 20m active start event (the rinse event marks the end)
+    return addMinutes(task.startTime, 30);
+  }
+  const minDur = Math.max(15, task.durationMin || 15);
+  return addMinutes(task.startTime, minDur);
+}
+
+/**
+ * Generates an RFC 5545 iCalendar (.ics) string for the feast schedule.
+ */
+export function buildICalendar(plan, config, options = {}) {
+  const {
+    scope = 'all', // 'all' | 'feast-day' | 'make-ahead'
+    includeRecipes = true,
+    includeAlarms = true,
+    alarmMinutes = 15,
+  } = options;
+
+  const selectedTasks = plan.tasks.filter((t) => {
+    if (scope === 'feast-day') return t.dayDiff === 0;
+    if (scope === 'make-ahead') return t.dayDiff < 0;
+    return true;
+  });
+
+  const stamp = formatIcsDateUTC(new Date());
+  const dinnerStamp = getDayKey(plan.dinnerTime).replace(/-/g, '');
+  const calTitle = `TurkeyTime Feast (${getDayKey(plan.dinnerTime)})`;
+
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//TurkeyTime//Holiday Feast Planner//EN',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    `X-WR-CALNAME:${escapeIcsText(calTitle)}`,
+  ];
+
+  for (const task of selectedTasks) {
+    const startUtc = formatIcsDateUTC(task.startTime);
+    const endUtc = formatIcsDateUTC(getEventEndTime(task));
+    const uid = `turkeytime-${dinnerStamp}-${task.id}@turkeytime.app`;
+    const desc = buildTaskEventDescription(task, { includeRecipes });
+    const summary = task.id === 'dinner-serve' ? `🍽️ ${task.title}` : task.title;
+
+    lines.push('BEGIN:VEVENT');
+    lines.push(`UID:${uid}`);
+    lines.push(`DTSTAMP:${stamp}`);
+    lines.push(`DTSTART:${startUtc}`);
+    lines.push(`DTEND:${endUtc}`);
+    lines.push(`SUMMARY:${escapeIcsText(summary)}`);
+    lines.push(`DESCRIPTION:${escapeIcsText(desc)}`);
+    lines.push(`CATEGORIES:${escapeIcsText((task.category || 'feast').toUpperCase())}`);
+
+    if (includeAlarms && alarmMinutes > 0) {
+      const lead = task.dayDiff < 0 ? Math.max(30, alarmMinutes) : alarmMinutes;
+      lines.push('BEGIN:VALARM');
+      lines.push('ACTION:DISPLAY');
+      lines.push(`TRIGGER:-PT${lead}M`);
+      lines.push(`DESCRIPTION:${escapeIcsText(`Upcoming: ${task.title}`)}`);
+      lines.push('END:VALARM');
+    }
+
+    lines.push('END:VEVENT');
+  }
+
+  lines.push('END:VCALENDAR');
+  return lines.map(foldIcsLine).join('\r\n') + '\r\n';
+}
+
+/**
+ * Builds a one-click Google Calendar event template URL for a task.
+ */
+export function buildGoogleCalendarUrl(task, { includeRecipes = true } = {}) {
+  const startUtc = formatIcsDateUTC(task.startTime);
+  const endUtc = formatIcsDateUTC(getEventEndTime(task));
+  const desc = buildTaskEventDescription(task, { includeRecipes });
+  // Keep URL well below browser length limits
+  const safeDesc = desc.length > 1400 ? `${desc.slice(0, 1397)}...` : desc;
+
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: task.title,
+    dates: `${startUtc}/${endUtc}`,
+    details: safeDesc,
+  });
+
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}

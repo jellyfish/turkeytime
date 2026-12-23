@@ -5,6 +5,8 @@ import {
   computeHamTimings,
   computeQuantities,
   generatePlan,
+  buildICalendar,
+  buildGoogleCalendarUrl,
 } from '../js/culinary.js';
 
 function clone(o) {
@@ -228,6 +230,39 @@ function clone(o) {
   const noHamItems = generatePlan(noHam).shoppingList.sections.flatMap((s) => s.items);
   assert.equal(noHamItems.find((i) => i.id === 'shop-ham'), undefined);
   assert.equal(noHamItems.find((i) => i.id === 'shop-dijon'), undefined);
+}
+
+// 12. iCalendar (.ics) and Google Calendar export generators
+{
+  const cfg = clone(DEFAULT_CONFIG);
+  cfg.dinnerDateTime = '2026-12-26T18:00';
+  const plan = generatePlan(cfg);
+
+  const icsAll = buildICalendar(plan, cfg, { scope: 'all', includeRecipes: true, includeAlarms: true });
+  assert.ok(icsAll.startsWith('BEGIN:VCALENDAR\r\n'), 'ICS should start with BEGIN:VCALENDAR CRLF');
+  assert.ok(icsAll.trimEnd().endsWith('END:VCALENDAR'), 'ICS should end with END:VCALENDAR');
+  assert.equal((icsAll.match(/BEGIN:VEVENT/g) || []).length, plan.tasks.length, 'ICS all scope should include every task');
+  assert.ok(icsAll.includes('BEGIN:VALARM'), 'Alarms should be included when enabled');
+  assert.ok(icsAll.includes('INGREDIENTS:'), 'Recipe ingredients should be embedded when includeRecipes=true');
+
+  // Verify RFC 5545 75-octet line folding
+  const encoder = new TextEncoder();
+  for (const line of icsAll.split('\r\n')) {
+    assert.ok(encoder.encode(line).length <= 75, `ICS line exceeded 75 octets: ${line}`);
+  }
+
+  const icsFeastNoAlarms = buildICalendar(plan, cfg, { scope: 'feast-day', includeRecipes: false, includeAlarms: false });
+  assert.equal(
+    (icsFeastNoAlarms.match(/BEGIN:VEVENT/g) || []).length,
+    plan.stats.feastDayCount,
+    'Feast-day scope should include only Feast Day tasks'
+  );
+  assert.equal(icsFeastNoAlarms.includes('BEGIN:VALARM'), false, 'Alarms should be omitted when disabled');
+
+  const roastTask = plan.tasks.find((t) => t.id === 'turkey-roast');
+  const gcalUrl = buildGoogleCalendarUrl(roastTask);
+  assert.ok(gcalUrl.startsWith('https://calendar.google.com/calendar/render?'), 'Google Calendar URL should use render endpoint');
+  assert.ok(gcalUrl.includes('action=TEMPLATE') && gcalUrl.includes('dates='), 'Google Calendar URL should contain TEMPLATE and dates');
 }
 
 console.log('All TurkeyTime culinary scheduling tests passed!');

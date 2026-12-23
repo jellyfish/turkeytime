@@ -2276,6 +2276,182 @@ input[type="range"] {
   transform: translateY(0);
 }
 
+/* ---------- EXPORT TO CALENDAR MODAL ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(36, 25, 19, 0.45);
+  backdrop-filter: blur(2px);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  z-index: 120;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-card {
+  width: min(560px, 100%);
+  max-height: min(88vh, 760px);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 22px 60px rgba(36, 25, 19, 0.28);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-head {
+  padding: 1rem 1.25rem;
+  background: var(--surface-tint);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.modal-head h2 {
+  font-size: 1.2rem;
+}
+
+.modal-body {
+  padding: 1.15rem 1.25rem 1.3rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.cal-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.cal-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.cal-primary-box {
+  background: var(--surface-tint);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.95rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.cal-primary-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.cal-download-btn {
+  width: 100%;
+  justify-content: center;
+  padding: 0.62rem 1rem;
+  font-size: 0.9rem;
+}
+
+.cal-hint {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.cal-hint code {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  background: var(--bg-subtle);
+  padding: 0.05rem 0.3rem;
+  border-radius: 4px;
+}
+
+.cal-ext-link {
+  color: var(--cranberry);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.cal-gcal-details {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.7rem 0.9rem;
+  background: var(--surface);
+}
+
+.cal-gcal-details summary {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.cal-milestone-list {
+  margin-top: 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.cal-milestone-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.48rem 0.6rem;
+  border-radius: 9px;
+  background: var(--surface-tint);
+  border: 1px solid var(--bg-subtle);
+}
+
+.cal-milestone-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cal-milestone-info strong {
+  font-size: 0.82rem;
+  color: var(--ink);
+}
+
+.cal-milestone-info span {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.cal-gcal-btn {
+  flex-shrink: 0;
+  text-decoration: none;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.32rem 0.62rem;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+
+.cal-gcal-btn:hover {
+  border-color: var(--cranberry);
+  color: var(--cranberry);
+  background: var(--cranberry-soft);
+}
+
 .print-only {
   display: none;
 }

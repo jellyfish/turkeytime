@@ -10,7 +10,10 @@ import {
   formatClockTime,
   formatDayHeading,
   addMinutes,
-} from './culinary.js?v=3';
+  getDayKey,
+  buildICalendar,
+  buildGoogleCalendarUrl,
+} from './culinary.js?v=4';
 
 const STORAGE_KEY = 'turkeytime_config_v1';
 const CHECKS_KEY = 'turkeytime_checks_v1';
@@ -1618,6 +1621,98 @@ function buildMarkdownChecklist(plan) {
   return lines.join('\n');
 }
 
+function getCalendarOptions() {
+  return {
+    scope: $('#calScope')?.value || 'all',
+    includeRecipes: Boolean($('#calIncludeRecipes')?.checked ?? true),
+    includeAlarms: Boolean($('#calIncludeAlarms')?.checked ?? true),
+    alarmMinutes: 15,
+  };
+}
+
+function renderCalendarModal() {
+  if (!lastPlan) return;
+  const opts = getCalendarOptions();
+  const filteredCount = lastPlan.tasks.filter((t) => {
+    if (opts.scope === 'feast-day') return t.dayDiff === 0;
+    if (opts.scope === 'make-ahead') return t.dayDiff < 0;
+    return true;
+  }).length;
+
+  const countEl = $('#calEventCountLabel');
+  if (countEl) {
+    countEl.textContent = `${filteredCount} calendar ${filteredCount === 1 ? 'event' : 'events'} ready`;
+  }
+
+  // Highlight key milestones for 1-tap direct Google Calendar adding
+  const keyIds = [
+    'turkey-thaw',
+    'turkey-wet-brine',
+    'turkey-dry-brine',
+    'turkey-rinse-airdry',
+    'potatoes-make-ahead',
+    'turkey-roast',
+    'ham-slowcook',
+    'ham-bake-covered',
+    'dinner-serve',
+  ];
+  const milestones = keyIds
+    .map((id) => lastPlan.tasks.find((t) => t.id === id))
+    .filter(Boolean);
+
+  const listEl = $('#calMilestoneList');
+  if (listEl) {
+    listEl.innerHTML = milestones
+      .map((task) => {
+        const dayStr = task.startTime.toLocaleDateString([], {
+          weekday: 'short',
+          month: 'short',
+          day: 'numeric',
+        });
+        const timeStr = formatClockTime(task.startTime);
+        const url = buildGoogleCalendarUrl(task, { includeRecipes: opts.includeRecipes });
+        return `
+          <div class="cal-milestone-row">
+            <div class="cal-milestone-info">
+              <strong>${esc(task.title)}</strong>
+              <span>${esc(dayStr)} · ${esc(timeStr)} (${esc(formatRelativeOffset(task.startOffsetMin))})</span>
+            </div>
+            <a class="cal-gcal-btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">+ Google Cal</a>
+          </div>
+        `;
+      })
+      .join('');
+  }
+}
+
+function downloadIcsFile() {
+  if (!lastPlan) return;
+  const opts = getCalendarOptions();
+  const ics = buildICalendar(lastPlan, config, opts);
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const suffix = opts.scope === 'all' ? '' : `-${opts.scope}`;
+  a.href = url;
+  a.download = `turkeytime-${getDayKey(lastPlan.dinnerTime)}${suffix}.ics`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('Downloaded calendar file (.ics)!');
+}
+
+function openCalendarModal() {
+  renderCalendarModal();
+  const backdrop = $('#calendarModalBackdrop');
+  if (backdrop) backdrop.hidden = false;
+}
+
+function closeCalendarModal() {
+  const backdrop = $('#calendarModalBackdrop');
+  if (backdrop) backdrop.hidden = true;
+}
+
 // ============================================================================
 // EVENT BINDINGS
 // ============================================================================
@@ -1660,6 +1755,11 @@ function bindEvents() {
   });
 
   document.addEventListener('keydown', (e) => {
+    const calBackdrop = $('#calendarModalBackdrop');
+    if (e.key === 'Escape' && calBackdrop && !calBackdrop.hidden) {
+      closeCalendarModal();
+      return;
+    }
     if (e.key === 'Escape' && !sidebarCollapsed && window.innerWidth <= 1120) {
       toggleSidebar(true);
     }
@@ -2078,6 +2178,17 @@ function bindEvents() {
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(syncTabsCompact);
   }
+
+  // Calendar export modal controls
+  $('#btnCalendar').addEventListener('click', openCalendarModal);
+  $('#btnCloseCalModal').addEventListener('click', closeCalendarModal);
+  $('#calendarModalBackdrop').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeCalendarModal();
+  });
+  $('#calScope').addEventListener('change', renderCalendarModal);
+  $('#calIncludeRecipes').addEventListener('change', renderCalendarModal);
+  $('#calIncludeAlarms').addEventListener('change', renderCalendarModal);
+  $('#btnDownloadIcs').addEventListener('click', downloadIcsFile);
 
   // Topbar actions: Print, Share, Export
   $('#btnPrint').addEventListener('click', () => window.print());
